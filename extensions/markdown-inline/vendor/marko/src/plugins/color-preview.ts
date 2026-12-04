@@ -6,15 +6,16 @@ import { findHexColors } from '../model/color';
 
 const colorPreviewKey = new PluginKey('inline-color-preview');
 
+const INLINE_ATOM_PLACEHOLDER = '\uFFFC';
+
 function findColorPreviews(doc: Node): Decoration[] {
   const decorations: Decoration[] = [];
 
   doc.descendants((node, position) => {
     if (!node.isTextblock) return;
-    // Keep model offsets across formatting marks, and stop tokens at inline atoms.
     let text = '';
     node.forEach((child) => {
-      text += child.isText ? child.text : '\uFFFC'.repeat(child.nodeSize);
+      text += child.isText ? child.text : INLINE_ATOM_PLACEHOLDER.repeat(child.nodeSize);
     });
     for (const { from, color } of findHexColors(text)) {
       decorations.push(

@@ -11,8 +11,18 @@ function syncTextSelection(view: EditorView, anchor: ResolvedPos, head: Resolved
     view.dispatch(view.state.tr.setSelection(next).setMeta('pointer', true));
 }
 
-// Chromium may deliver the next key before its asynchronous selectionchange.
-// Reconcile a completed text click without replacing node or table selections.
+function resolveDomSelection(view: EditorView, selection: Selection) {
+  if (!selection.anchorNode || !selection.focusNode) return null;
+  try {
+    return {
+      anchor: view.state.doc.resolve(view.posAtDOM(selection.anchorNode, selection.anchorOffset)),
+      head: view.state.doc.resolve(view.posAtDOM(selection.focusNode, selection.focusOffset)),
+    };
+  } catch {
+    return null;
+  }
+}
+
 export const caretSync = $prose(
   () =>
     new Plugin({
@@ -39,17 +49,8 @@ export const caretSync = $prose(
               !view.dom.contains(selection.focusNode)
             )
               return false;
-            try {
-              const anchor = view.state.doc.resolve(
-                view.posAtDOM(selection.anchorNode, selection.anchorOffset),
-              );
-              const head = view.state.doc.resolve(
-                view.posAtDOM(selection.focusNode, selection.focusOffset),
-              );
-              syncTextSelection(view, anchor, head);
-            } catch {
-              /* Detached DOM from an external update has no live caret to map. */
-            }
+            const resolved = resolveDomSelection(view, selection);
+            if (resolved) syncTextSelection(view, resolved.anchor, resolved.head);
             return false;
           },
         },

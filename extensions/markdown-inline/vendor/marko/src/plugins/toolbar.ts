@@ -26,7 +26,6 @@ export function focusToolbar(view: EditorView) {
 
 function canShowToolbar(view: EditorView, state: EditorState) {
   if (!view.editable) return false;
-  // Check if selection is inside a code block or table
   const { $from } = state.selection;
   if ($from.parent.type.name === 'code_block') return false;
   if (isInTable(state)) return false;

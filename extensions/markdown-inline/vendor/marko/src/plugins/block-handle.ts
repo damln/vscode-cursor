@@ -44,7 +44,6 @@ export const blockHandle = $prose(
           return true;
         },
         handleDOMEvents: {
-          // Runs before the keymaps, which would otherwise delete at the caret.
           keydown(view, event) {
             if (
               !['Backspace', 'Delete'].includes(event.key) ||
@@ -65,8 +64,14 @@ export const blockHandle = $prose(
     }),
 );
 
-// A block selection keeps only a caret, so native copy has nothing selected: write the blocks ourselves.
 let pendingCopy: EditorView | null = null;
+function tryExecClipboardCommand(command: 'copy' | 'cut'): boolean {
+  try {
+    return document.execCommand(command);
+  } catch {
+    return false;
+  }
+}
 function writeBlocks(view: EditorView, event: ClipboardEvent, cut: boolean) {
   const slice = selectedBlocksSlice(view);
   if (!slice || !event.clipboardData) return false;
@@ -83,11 +88,7 @@ export async function copyBlocks(view: EditorView, cut = false) {
   const slice = selectedBlocksSlice(view);
   if (!slice) return false;
   pendingCopy = view;
-  try {
-    document.execCommand(cut ? 'cut' : 'copy');
-  } catch {
-    /* WebKit refuses without a selection */
-  }
+  tryExecClipboardCommand(cut ? 'cut' : 'copy');
   if (pendingCopy !== view) return true;
   pendingCopy = null;
   await scopeOf(view).host.copyText(
@@ -117,8 +118,10 @@ function acceptsDrop(
   at: number,
 ): boolean {
   if (!container?.canReplace(at, at, fragment)) return false;
-  // A new list beside a list of the same kind would merge with it in Markdown.
-  return !(wrapped && [units[at - 1], units[at]].some((next) => next?.node.type === wrapped.type));
+  const adjacentSameKindList = Boolean(
+    wrapped && [units[at - 1], units[at]].some((next) => next?.node.type === wrapped.type),
+  );
+  return !adjacentSameKindList;
 }
 
 function closerDrop(chosen: DropCandidate | undefined, candidate: DropCandidate) {
@@ -162,7 +165,6 @@ class BlockControls {
     destination: { parent: number; boundary: number } | null;
     containers: DropContainer[];
   } | null = null;
-  // Pointer events instead of HTML drag and drop: hosts such as Tauri claim native drags for file drops.
   private press: { id: number; x: number; y: number } | null = null;
   private frame = 0;
   private scroller: HTMLElement;
@@ -421,7 +423,6 @@ class BlockControls {
   };
   private hideHandle(immediate = false) {
     if (!immediate && (this.handle.hidden || this.handle.disabled)) return;
-    // A fading control is decorative: it must not select the previous block.
     this.handle.disabled = true;
     if (immediate || this.reducedMotion.matches) {
       window.clearTimeout(this.hideHandleTimer);
@@ -431,7 +432,6 @@ class BlockControls {
       this.handle.hidden = true;
       return;
     }
-    // Bridge the small margins between adjacent blocks without flickering.
     this.hideHandleTimer = window.setTimeout(() => {
       this.hideHandleTimer = 0;
       const opacity = getComputedStyle(this.handle).opacity;
@@ -686,7 +686,6 @@ class BlockControls {
     const from = selected[0]?.from ?? 0,
       to = selected.at(-1)?.to ?? 0;
     let chosen: DropCandidate | undefined;
-    // Deeper lists win ties; moving the pointer left of a list prefers its parent.
     for (const entry of drag.containers) {
       const candidate = this.containerDrop(entry, drag, doc, from, to);
       if (candidate) chosen = closerDrop(chosen, candidate);

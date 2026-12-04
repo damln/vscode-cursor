@@ -10,7 +10,6 @@ import { floatingTooltip, toolbarPointer } from './floating-panel';
 import { ICON_TRASH } from './icons';
 
 export const linkTooltip = tooltipFactory('link-tooltip');
-/** Time to move the pointer between a link and its panel before the panel closes. */
 const HOVER_GRACE_MS = 400;
 const editors = new WeakMap<EditorView, () => void>();
 const openPanels = new WeakSet<EditorView>();

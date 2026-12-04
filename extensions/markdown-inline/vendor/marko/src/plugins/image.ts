@@ -6,9 +6,7 @@ import { FloatingPanel, positionMenu } from './floating-panel';
 const VIDEO = /\.(mp4|m4v|mov|webm)$/i;
 const AUDIO = /\.(mp3|m4a|aac|wav|ogg|oga|opus|flac)$/i;
 const path = (src: string) => src.split(/[?#]/)[0];
-/** Image syntax pointing at a video file renders a player. */
 export const isVideoSource = (src: string) => VIDEO.test(path(src));
-/** Image syntax pointing at an audio file renders an audio player. */
 export const isAudioSource = (src: string) => AUDIO.test(path(src));
 const kindOf = (src: string) =>
   isVideoSource(src) ? 'video' : isAudioSource(src) ? 'audio' : 'image';

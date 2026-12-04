@@ -15,10 +15,6 @@ import {
   sameMarks,
 } from '../model/inline-code-boundary';
 
-// Each edge of inline code holds two caret positions, inside and outside the code,
-// at the same document position. The side lives in stored marks: typing keeps it,
-// arrows cross the edge with one extra press, and a click picks the side it landed on.
-
 export type CodeSide = 'inside' | 'outside';
 const SIDE = 'inline-code-side';
 const key = new PluginKey('inline-code-caret');
@@ -45,7 +41,6 @@ function choose(tr: Transaction, edge: CodeEdge, side: CodeSide) {
     .setMeta(SIDE, side);
 }
 
-/** One arrow press across a code edge, without moving through the text. */
 export function crossCodeEdge(state: EditorState, direction: 'left' | 'right'): Transaction | null {
   const edge = edgeOf(state),
     side = codeSide(state);
@@ -55,8 +50,6 @@ export function crossCodeEdge(state: EditorState, direction: 'left' | 'right'): 
   return choose(state.tr, edge, into ? 'inside' : 'outside');
 }
 
-/** The side a caret takes when it arrives at a code edge by itself: an edit keeps the side it was typed on,
- * an arrow keeps the side of the character it passed, and a jump lands outside. */
 function arrivalSide(state: EditorState, previous: EditorState, docChanged: boolean): CodeSide {
   const type = codeType(state),
     { $from } = state.selection,
@@ -97,8 +90,7 @@ function codeRange(state: EditorState): { from: number; to: number } | null {
   return { from, to };
 }
 
-/** The browser moves the caret before ProseMirror reads it, so quick arrow presses can see a stale head. */
-function catchUp(view: EditorView) {
+function syncStaleDomCaret(view: EditorView) {
   const root = view.root as Document | (ShadowRoot & { getSelection?: () => Selection | null });
   const selection = root.getSelection ? root.getSelection() : document.getSelection();
   if (
@@ -131,7 +123,7 @@ export function inlineCodeCaretPlugin() {
           event.altKey
         )
           return false;
-        catchUp(view);
+        syncStaleDomCaret(view);
         const tr = crossCodeEdge(view.state, event.key === 'ArrowLeft' ? 'left' : 'right');
         if (!tr) return false;
         view.dispatch(tr);
@@ -176,7 +168,6 @@ export function inlineCodeCaretPlugin() {
 
 export const inlineCodeCaret = $prose(() => inlineCodeCaretPlugin());
 
-/** Where to draw the caret, so it shows which side of a code edge it is on. */
 export function caretCoords(view: EditorView): { left: number; top: number; bottom: number } {
   const state = view.state,
     head = state.selection.head,

@@ -61,16 +61,13 @@ function languageKeyTarget(
 export const codeBlockLangView = $view(codeBlockSchema.node, () => {
   return (node, view, getPos) => {
     const scope = scopeOf(view);
-    // Wrapper
     const wrapper = document.createElement('div');
     wrapper.className = 'code-lang-wrapper';
 
-    // Top bar
     const bar = document.createElement('div');
     bar.className = 'code-lang-bar';
     bar.contentEditable = 'false';
 
-    // Language trigger button
     const trigger = document.createElement('button');
     trigger.className = 'code-lang-trigger';
     const langName = document.createElement('span');
@@ -84,11 +81,9 @@ export const codeBlockLangView = $view(codeBlockSchema.node, () => {
     trigger.setAttribute('aria-haspopup', 'dialog');
     trigger.setAttribute('aria-expanded', 'false');
 
-    // Actions
     const actions = document.createElement('div');
     actions.className = 'code-lang-actions';
 
-    // Copy button
     const copyBtn = document.createElement('button');
     copyBtn.className = 'code-lang-action-btn';
     copyBtn.innerHTML = ICON_COPY;
@@ -122,7 +117,6 @@ export const codeBlockLangView = $view(codeBlockSchema.node, () => {
       copyBtn.removeAttribute('aria-busy');
     });
 
-    // Clear button
     const clearBtn = document.createElement('button');
     clearBtn.className = 'code-lang-action-btn';
     clearBtn.innerHTML = ICON_ERASER;
@@ -137,7 +131,6 @@ export const codeBlockLangView = $view(codeBlockSchema.node, () => {
       view.focus();
     });
 
-    // Delete button
     const deleteBtn = document.createElement('button');
     deleteBtn.className = 'code-lang-action-btn code-lang-action-btn--danger';
     deleteBtn.innerHTML = ICON_TRASH;
@@ -163,11 +156,9 @@ export const codeBlockLangView = $view(codeBlockSchema.node, () => {
     actions.append(copyBtn, clearBtn, deleteBtn);
     bar.append(trigger, actions, copyStatus);
 
-    // Pre + code (contentDOM)
     const pre = document.createElement('pre');
     pre.className = 'code-with-gutter';
 
-    // Line number gutter
     const gutter = document.createElement('div');
     gutter.className = 'code-gutter';
 

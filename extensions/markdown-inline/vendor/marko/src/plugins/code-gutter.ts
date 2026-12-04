@@ -23,11 +23,10 @@ function glyphTop(
 ): number | null {
   range.setStart(node, offset);
   range.setEnd(node, offset + 1);
-  // Safari adds an empty rect at the end of the previous line, so the bounding rect spans two lines.
-  const rects = Array.from(range.getClientRects())
+  const nonEmptyRects = Array.from(range.getClientRects())
     .filter((rect) => rect.height)
     .reverse();
-  const rect = rects.find((rect) => rect.width) ?? rects[0];
+  const rect = nonEmptyRects.find((rect) => rect.width) ?? nonEmptyRects[0];
   return rect ? rect.top - codeTop + (rect.height - numberHeight) / 2 : null;
 }
 

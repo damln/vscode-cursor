@@ -1,5 +1,3 @@
-// Per-editor environment shared by the plugins: where floating UI is mounted,
-// which element scrolls, and the host hooks that replace platform messaging.
 import type { EditorView } from '@milkdown/kit/prose/view';
 
 export interface MermaidResult {
@@ -11,22 +9,15 @@ export interface MermaidResult {
 export type MermaidRenderer = (source: string, dark: boolean) => Promise<MermaidResult>;
 
 export interface MarkoHost {
-  /** Open a link or image destination chosen by the user. */
   openLink(href: string): void;
-  /** Turn an authored image source into a URL the page can load. */
   resolveImage(src: string, signal: AbortSignal): Promise<string>;
-  /** Copy code block text to the clipboard. */
   copyText(text: string, signal: AbortSignal): Promise<void>;
-  /** Load the Mermaid renderer on first use. Without it, Mermaid blocks stay plain code. */
   loadMermaid?: () => Promise<MermaidRenderer>;
 }
 
 export interface MarkoScope {
-  /** Themed element that contains the editor. */
   root: HTMLElement;
-  /** Area around the document that handles block selection and may scroll. */
   surface: HTMLElement;
-  /** Themed layer on document.body for floating toolbars, menus and dialogs. */
   overlay: HTMLElement;
   host: MarkoHost;
   dark(): boolean;
@@ -43,7 +34,6 @@ export const defaultHost: MarkoHost = {
 };
 
 let sequence = 0;
-/** Page-unique element id. crypto.randomUUID is unavailable outside secure contexts. */
 export function uniqueId(prefix: string) {
   return `${prefix}-${(++sequence).toString(36)}`;
 }

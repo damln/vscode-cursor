@@ -15,7 +15,6 @@ export interface BlockUnit {
 }
 export const blockSelectionKey = new PluginKey<BlockGroup | null>('block-group');
 
-// Root blocks are whole units. Inside a list, only sibling list items form a group.
 export function blockUnits(doc: PMNode, parent = -1): BlockUnit[] {
   const node = parent === -1 ? doc : doc.nodeAt(parent);
   if (!node || (parent !== -1 && !['bullet_list', 'ordered_list'].includes(node.type.name)))
@@ -83,7 +82,6 @@ export function blockSelectionPlugin() {
           extendBlockSelection(view, group, event.key === 'ArrowUp' ? -1 : 1);
           return true;
         }
-        // Backspace and Delete remove the selected blocks, in the block handle plugin.
         if (
           !['Shift', 'Control', 'Meta', 'Alt', 'Backspace', 'Delete'].includes(event.key) &&
           !event.ctrlKey &&

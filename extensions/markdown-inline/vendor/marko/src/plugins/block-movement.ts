@@ -47,7 +47,6 @@ export function moveBlockGroup(
 const isList = (node: PMNode) => ['bullet_list', 'ordered_list'].includes(node.type.name);
 const containerAt = (doc: PMNode, parent: number) => (parent === -1 ? doc : doc.nodeAt(parent));
 
-// Selected blocks reshaped for another container: list items gain a list at the root, root blocks become list items.
 export function blocksFor(doc: PMNode, group: BlockGroup, parent: number) {
   const selected = selectedUnits(doc, group),
     source = containerAt(doc, group.parent),

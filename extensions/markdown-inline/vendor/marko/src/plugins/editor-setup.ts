@@ -26,7 +26,6 @@ import { prism, prismConfig } from '@milkdown/plugin-prism';
 import { trailing } from '@milkdown/plugin-trailing';
 import { refractor } from 'refractor';
 import dockerLang from 'refractor/lang/docker';
-// Extra language imports
 import elixirLang from 'refractor/lang/elixir';
 import erbLang from 'refractor/lang/erb';
 import httpLang from 'refractor/lang/http';
@@ -36,7 +35,6 @@ import { applyEditorTransaction, isTypingTransaction } from '../model/editor-tra
 import { actionHints } from './action-hints';
 import { smoothCaret } from './smooth-caret';
 
-// Register extra languages
 try {
   refractor.register(elixirLang);
 } catch {}
@@ -53,7 +51,6 @@ try {
   refractor.register(httpLang);
 } catch {}
 
-// Register aliases
 try {
   refractor.alias('bash', ['shell', 'zsh']);
 } catch {}
@@ -67,15 +64,16 @@ try {
   refractor.alias('css', ['tailwind']);
 } catch {}
 
-// Fix: remove table tokenization from markdown grammar to prevent
-// pipe tables from breaking inside ```markdown code blocks
-try {
-  // biome-ignore lint/suspicious/noExplicitAny: refractor does not type its internal Prism instance
-  const prismInstance = (refractor as any).Prism || (refractor as any).data?.Prism;
-  if (prismInstance?.languages?.markdown?.table) {
-    delete prismInstance.languages.markdown.table;
-  }
-} catch {}
+function disablePrismMarkdownTableTokenization() {
+  try {
+    // biome-ignore lint/suspicious/noExplicitAny: refractor does not type its internal Prism instance
+    const prismInstance = (refractor as any).Prism || (refractor as any).data?.Prism;
+    if (prismInstance?.languages?.markdown?.table) {
+      delete prismInstance.languages.markdown.table;
+    }
+  } catch {}
+}
+disablePrismMarkdownTableTokenization();
 
 import { history } from '@milkdown/kit/plugin/history';
 import { relaxEscapes } from '../model/escapes';
@@ -109,11 +107,8 @@ import { type SlashCommand, slashCommand } from './slash-command';
 import { slashList } from './slash-list';
 import { configureTableToolbar, tableToolbar } from './table-toolbar';
 import { taskListView } from './task-list';
-// Plugins
 import { configureSelectionToolbar, selectionToolbar, type ToolbarActions } from './toolbar';
 
-// Soft breaks serialize as a plain newline and round-trip through Milkdown's
-// existing inline-break parser. Explicit Markdown hard breaks stay unchanged.
 const preserveBreakAttributes = $prose(
   () =>
     new Plugin({
@@ -170,8 +165,6 @@ const softBreakShortcut = $prose(
     }),
 );
 
-// Formatting shortcuts run Marko's commands before Milkdown's own keymaps,
-// so every host gets the same bindings (Cmd/Ctrl+B, I, Shift+X, `, K).
 const formatShortcuts = $prose(
   (ctx) =>
     new Plugin({
@@ -192,18 +185,14 @@ export interface EditorConfig {
   markdown: string;
   spellcheck: boolean;
   onChange: (markdown: string, previousMarkdown: string, typing: boolean) => void;
-  /** What the selection toolbar offers: every action (default), or only bold, italic, strikethrough, code and link. */
   toolbar?: ToolbarActions;
 }
 
 export interface PluginOptions {
   blockHandles: boolean;
   contents: boolean;
-  /** Keep undo history in the editor. Disable when the host owns undo. */
   history: boolean;
-  /** Host commands added to the `/` menu. */
   slashCommands?: readonly SlashCommand[];
-  /** The `/` menu and its list shortcuts. On by default. Off for a compact message box. */
   slashMenu?: boolean;
 }
 
@@ -220,8 +209,6 @@ export function getEditorPlugins(options: PluginOptions) {
     ...(options.slashMenu === false
       ? []
       : [slashCommand(options.slashCommands), selectionSlash, slashList]),
-    // Empty paragraphs, including table cells, must not become synthetic <br /> tags.
-    // Reference links keep their reference style instead of being inlined.
     commonmark.filter(
       (plugin) =>
         plugin !== hardbreakClearMarkPlugin &&
@@ -263,7 +250,6 @@ export function configureEditor(editor: Editor, config: EditorConfig) {
       tablePipeAlign: false,
     }));
 
-    // No macOS autocorrect / substitution inside the document
     ctx.update(editorViewOptionsCtx, (prev) => ({
       ...prev,
       dispatchTransaction(this: EditorView, transaction: Transaction) {
@@ -279,7 +265,6 @@ export function configureEditor(editor: Editor, config: EditorConfig) {
       },
     }));
 
-    // Use --- for horizontal rules instead of ***
     ctx.update(remarkStringifyOptionsCtx, (prev) => ({
       ...prev,
       rule: '-' as const,
@@ -294,8 +279,6 @@ export function configureEditor(editor: Editor, config: EditorConfig) {
       },
     }));
 
-    // Milkdown 7.21 declares list `spread` as boolean but parses it as "true"/"false",
-    // and prosemirror-model 1.25.12+ rejects that. Accept both whatever version the host resolves.
     for (const schema of [
       bulletListSchema,
       orderedListSchema,
@@ -306,7 +289,6 @@ export function configureEditor(editor: Editor, config: EditorConfig) {
         const spec = factory(schemaCtx);
         return {
           ...spec,
-          // A new list item is tight. Milkdown's default (true) puts a blank line before a nested list.
           attrs: {
             ...spec.attrs,
             spread: { ...spec.attrs?.spread, default: false, validate: 'boolean|string' },

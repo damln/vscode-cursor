@@ -19,9 +19,6 @@ function sameLinkTarget(a: Node | undefined, b: Node): a is Node {
   );
 }
 
-// Milkdown can distribute one link around inline code, moving separating
-// whitespace outside the links. Preserve that whitespace while comparing the
-// contiguous label as one link with the same destination and title.
 function mergeIntoPreviousLink(result: Node[], node: Node, previous: Node | undefined): boolean {
   const gap =
     previous?.type === 'text' && /^[\t\n\r ]+$/.test(previous.value ?? '') ? previous : undefined;
@@ -51,8 +48,6 @@ function appendNormalized(result: Node[], node: Node) {
   } else result.push(node);
 }
 
-// Emphasis delimiters cannot enclose boundary whitespace. Keep every
-// whitespace byte, but allow the serializer to move it outside bold/italic.
 function normalizedText(text: string, marks: string[]): Node[] {
   return text
     .split(/([\t\n\r ]+)/)
@@ -74,8 +69,6 @@ function normalizedNode(node: Node, marks: string[]): Node {
   };
 }
 
-// The editor distributes marks around inline code and links. Compare their
-// meaning, not whether remark grouped them under one formatting container.
 function normalizeChildren(children: Node[], marks: string[] = []): Node[] {
   const result: Node[] = [];
   const append = (node: Node) => appendNormalized(result, node);
@@ -102,7 +95,6 @@ function semanticKey(value: unknown): string {
   });
 }
 
-/** Match unchanged siblings first so an inserted block cannot steal their style. */
 function pairBlocks(previous: Block[], next: Block[]): number[] {
   const keys = previous.map(semanticKey),
     used = new Set<number>();
@@ -149,7 +141,6 @@ function replaceBullets(
   }
 }
 
-/** Replace only AST-identified bullet tokens, never dashes/stars inside content. */
 function preserveBulletMarkers(
   source: string,
   previous: Block | undefined,
@@ -180,7 +171,21 @@ function editedGap(source: string, previous: string, next: string, eol: string):
   return source;
 }
 
-/** Preserve authored blocks; refuse visual editing when the parser loses meaning. */
+function stripTrailingScaffoldNewline(
+  previous: Block[],
+  next: Block[],
+  previousTail: string,
+  nextTail: string,
+): string {
+  const lastType = next.at(-1)?.type ?? 'paragraph';
+  const isTrailingNonTextScaffold =
+    previousTail === '\n' &&
+    nextTail === '\n\n' &&
+    previous.at(-1)?.type === next.at(-1)?.type &&
+    !['paragraph', 'heading'].includes(lastType);
+  return isTrailingNonTextScaffold ? previousTail : nextTail;
+}
+
 export class SourceMarkdown {
   constructor(
     private source: string,
@@ -235,16 +240,12 @@ export class SourceMarkdown {
     const previousTail = previous.length
       ? this.canonical.slice(end(previous[previous.length - 1]))
       : '';
-    let nextTail = next.length ? markdown.slice(end(next[next.length - 1])) : '';
-    // Milkdown adds an empty writing paragraph after a terminal non-text block.
-    // Its one extra serializer newline is scaffolding, not an authored blank line.
-    if (
-      previousTail === '\n' &&
-      nextTail === '\n\n' &&
-      previous.at(-1)?.type === next.at(-1)?.type &&
-      !['paragraph', 'heading'].includes(next.at(-1)?.type ?? 'paragraph')
-    )
-      nextTail = previousTail;
+    const nextTail = stripTrailingScaffoldNewline(
+      previous,
+      next,
+      previousTail,
+      next.length ? markdown.slice(end(next[next.length - 1])) : '',
+    );
     const trailing = editedGap(
       old.length ? this.source.slice(end(old[old.length - 1])) : '',
       previousTail,
@@ -261,7 +262,7 @@ export class SourceMarkdown {
       }
       return this.source.slice(start(old[match]), end(old[match]));
     });
-    const join = (preserveGaps: boolean) =>
+    const join = (preserveAuthoredGaps: boolean) =>
       blocks
         .map((block, index) => {
           if (!index) return leading + block;
@@ -271,7 +272,7 @@ export class SourceMarkdown {
             .slice(end(next[index - 1]), start(next[index]))
             .replace(/\r?\n/g, eol);
           const gap =
-            preserveGaps && adjacent
+            preserveAuthoredGaps && adjacent
               ? editedGap(
                   this.source.slice(end(old[match - 1]), start(old[match])),
                   this.canonical.slice(end(previous[match - 1]), start(previous[match])),
@@ -284,10 +285,7 @@ export class SourceMarkdown {
         .join('') + (blocks.length ? trailing : '');
     const expected = semanticKey(next);
     let result = join(true);
-    // A heading can become a paragraph, requiring a blank line where none was
-    // needed before. Retry with serializer boundaries, keeping authored blocks.
     if (semanticKey(this.parse(result).children) !== expected) result = join(false);
-    // Context-sensitive Markdown (e.g. adjacent lists) must not change meaning.
     if (semanticKey(this.parse(result).children) !== expected) {
       throw new Error('This edit needs source mode to preserve Markdown structure.');
     }

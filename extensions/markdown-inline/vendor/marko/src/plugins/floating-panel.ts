@@ -10,7 +10,6 @@ function escapePopup(event: KeyboardEvent) {
   if (event.key !== 'Escape' || event.isComposing || !active) return;
   event.preventDefault();
   event.stopImmediatePropagation();
-  // Freeze automatic toolbars before focus restoration can trigger an update.
   for (const suppress of suppressTooltips) suppress();
   active.escape();
 }
@@ -112,7 +111,6 @@ export function floatingTooltip(
     currentView = args[0];
     update(...args);
   };
-  // Also guard an already queued positioning callback after Escape.
   provider.show = (...args) => {
     const view = args[1] ?? currentView;
     if ((!view || allowed(view)) && panel.show()) show(...args);
@@ -126,7 +124,6 @@ export function floatingTooltip(
     destroy();
     panel.destroy();
   };
-  // An explicit keyboard command or link click can reopen at the same caret.
   return Object.assign(provider, {
     reopen: () => {
       dismissedSelection = undefined;
@@ -165,10 +162,6 @@ export function positionMenu(
   )}px`;
 }
 
-/**
- * Shared plugin-view wiring for the slash menus: a floating panel that follows
- * the caret, dismisses on outside interaction and tears its listeners back down.
- */
 export function slashMenuView(
   view: EditorView,
   menu: HTMLElement,
@@ -190,7 +183,6 @@ export function slashMenuView(
   return {
     panel,
     update,
-    // The caret menu only makes sense while the editor or the menu holds focus.
     hidden: () => !view.hasFocus() && !menu.contains(document.activeElement),
     position: () => positionMenu(menu, view.coordsAtPos(view.state.selection.from)),
     destroy() {

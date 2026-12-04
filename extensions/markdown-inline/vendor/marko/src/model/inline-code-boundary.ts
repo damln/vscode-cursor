@@ -17,10 +17,6 @@ export function sameMarks(left: readonly Mark[], right: readonly Mark[]) {
   return left.length === right.length && left.every((mark, index) => mark.eq(right[index]));
 }
 
-/**
- * A caret at the edge of inline code. The edge has two caret positions: inside
- * the code and outside it. `end` is true when the code ends at the caret.
- */
 export interface CodeEdge {
   end: boolean;
   inside: readonly Mark[];
@@ -42,7 +38,6 @@ export function codeEdgeAt(cursor: ResolvedPos, codeMarkType: MarkType): CodeEdg
   };
 }
 
-/** Marks a caret should carry when it sits on the non-code side of inline code. */
 export function outsideMarksAtInlineCodeBoundary(cursor: ResolvedPos, codeMarkType: MarkType) {
   return codeEdgeAt(cursor, codeMarkType)?.outside ?? null;
 }

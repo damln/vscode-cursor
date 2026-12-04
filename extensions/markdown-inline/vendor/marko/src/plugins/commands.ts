@@ -22,7 +22,6 @@ export const MARKO_COMMANDS = [
 ] as const;
 export type MarkoCommand = (typeof MARKO_COMMANDS)[number];
 
-// Milkdown assigns command keys when the editor starts, so resolve them per call.
 const MARKS = {
   bold: toggleStrongCommand,
   italic: toggleEmphasisCommand,

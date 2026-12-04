@@ -1,7 +1,3 @@
-// Reference-style links ([text][id], [id]), images (![alt][id]) and their
-// definitions ([id]: url) stay reference-style. Milkdown's commonmark preset
-// inlines references and drops definitions, which would rewrite the author's
-// Markdown, so Marko replaces that plugin with this one.
 import type { Ctx } from '@milkdown/kit/ctx';
 import { imageSchema, linkSchema } from '@milkdown/kit/preset/commonmark';
 import type { Mark, Node as ProseNode } from '@milkdown/kit/prose/model';
@@ -19,7 +15,6 @@ type MarkdownNode = {
   alt?: string | null;
 };
 
-/** What a reference was written as, plus the destination it resolved to when parsed. */
 export interface ReferenceAttrs {
   identifier: string;
   label: string | null;
@@ -33,7 +28,6 @@ function visit(node: MarkdownNode, run: (node: MarkdownNode) => void) {
   for (const child of node.children ?? []) visit(child, run);
 }
 
-/** Resolve each reference to its definition. As in CommonMark, the first definition wins. */
 function resolveReferences() {
   return (root: unknown) => {
     const tree = root as MarkdownNode;
@@ -62,7 +56,6 @@ function referenceOf(node: MarkdownNode): ReferenceAttrs {
   };
 }
 
-/** Write a reference back only while it still points at its definition's destination. */
 function unchangedReference(reference: ReferenceAttrs | null, url: string, title: string | null) {
   return reference && reference.url === url && (reference.title ?? null) === (title || null)
     ? reference
@@ -131,7 +124,6 @@ export const linkDefinitionSchema = $nodeSchema('link_definition', () => ({
   },
 }));
 
-/** Teach the link mark and image node to read and write references. */
 export function configureLinkReferences(ctx: Ctx) {
   ctx.update(linkSchema.key, (factory) => (schemaCtx) => {
     const spec = factory(schemaCtx);
@@ -216,7 +208,6 @@ export function configureLinkReferences(ctx: Ctx) {
   });
 }
 
-/** Keep consecutive definitions on consecutive lines, the way they are usually written. */
 export function definitionJoin(left: { type?: string }, right: { type?: string }) {
   return left.type === 'definition' && right.type === 'definition' ? 0 : undefined;
 }

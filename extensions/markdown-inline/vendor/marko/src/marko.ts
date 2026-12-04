@@ -1,7 +1,3 @@
-// Marko turns a textarea (or any element) into an inline Markdown editor.
-// The Markdown text stays the source of truth: unchanged blocks keep their
-// authored bytes, and syntax the visual editor cannot represent faithfully
-// opens in source mode instead of being rewritten.
 import {
   Editor,
   editorViewCtx,
@@ -32,31 +28,22 @@ export type MarkoAppearance = 'field' | 'document';
 export type MarkoMetadata = 'auto' | 'always' | 'hidden';
 
 export interface MarkoChange {
-  /** True for single-character edits, useful for debouncing saves. */
   typing: boolean;
   origin: 'visual' | 'source' | 'metadata';
 }
 
 export interface MarkoOptions extends Partial<MarkoHost> {
-  /** Initial Markdown. Defaults to the textarea value or the element's text. */
   value?: string;
   theme?: MarkoTheme;
-  /** Restyle this editor: extra CSS and variables on top of the default look, or a full redesign. */
   skin?: MarkoSkin;
-  /** "field" is a bordered form control; "document" is a centered page for full-window editors. */
   appearance?: MarkoAppearance;
   readOnly?: boolean;
   spellcheck?: boolean;
-  /** Drag handles and block selection in the left margin. */
   blockHandles?: boolean;
-  /** Table of contents button in the top-right corner. */
   contents?: boolean;
-  /** Front matter card: shown when present ("auto"), always offered ("always"), or preserved invisibly ("hidden"). */
   metadata?: MarkoMetadata;
-  /** Keep undo history in the editor. Disable when the host owns undo, as VS Code does. */
   history?: boolean;
   codeWrap?: boolean;
-  /** Accessible name for the editing area. Defaults to the textarea's label. */
   label?: string;
   onChange?: (markdown: string, change: MarkoChange) => void;
   onModeChange?: (mode: MarkoMode, reason: string) => void;
@@ -134,7 +121,6 @@ export class Marko {
     });
   }
 
-  /** Create an editor. A textarea keeps its name, form membership and value, and serves as source mode. */
   static async create(target: HTMLElement | string, options: MarkoOptions = {}) {
     const element =
       typeof target === 'string' ? document.querySelector<HTMLElement>(target) : target;
@@ -144,19 +130,16 @@ export class Marko {
     return marko;
   }
 
-  /** The current Markdown, including front matter. */
   get markdown() {
     return this.text;
   }
   get mode() {
     return this.currentMode;
   }
-  /** The ProseMirror view, for advanced integrations. Null in source mode before the first visual load. */
   get view(): EditorView | null {
     return this.withCtx((ctx) => ctx.get(editorViewCtx)) ?? null;
   }
 
-  /** Replace the document, for example after an external file change. Emits no change event. */
   setMarkdown(markdown: string) {
     return this.enqueue(async () => {
       if (markdown === this.text) return;
@@ -195,17 +178,14 @@ export class Marko {
     });
   }
 
-  /** Scroll to a heading by its GitHub-style slug. */
   navigateToHeading(slug: string) {
     return this.withCtx((ctx) => navigateHeading(ctx.get(editorViewCtx), slug)) ?? false;
   }
 
-  /** Show the Markdown source in the textarea. */
   showSource() {
     return this.enqueue(async () => this.enterSource(''));
   }
 
-  /** Return to visual editing. Resolves false when the source needs source mode. */
   showVisual() {
     let switched = false;
     return this.enqueue(async () => {
@@ -224,7 +204,6 @@ export class Marko {
     this.applyTheme();
   }
 
-  /** Apply, replace or remove (null) this editor's skin. Behavior is unchanged. */
   setSkin(skin: MarkoSkin | null) {
     this.skin = skin;
     this.applyTheme();
@@ -241,7 +220,6 @@ export class Marko {
     this.element.dataset.markoCodeWrap = String(wrap);
   }
 
-  /** Remove the editor and restore the original element. Resolves after the last pending update. */
   async destroy() {
     await this.updates;
     this.abort.abort();
@@ -272,13 +250,11 @@ export class Marko {
     this.notice.setAttribute('role', 'status');
 
     if (this.ownsSource) {
-      // Mount inside the target element and give its children back on destroy.
       const children = Array.from(this.target.childNodes);
       source.setAttribute('aria-label', this.options.label ?? labelFor(this.target));
       this.target.replaceChildren(element);
       this.restore = () => this.target.replaceChildren(...children);
     } else {
-      // The textarea moves inside the editor, so it stays in its form and becomes source mode.
       const { hidden, className } = source;
       const describedBy = source.getAttribute('aria-describedby');
       source.replaceWith(element);
@@ -425,7 +401,6 @@ export class Marko {
     try {
       this.body = this.model?.update(markdown) ?? markdown;
     } catch {
-      // The edit cannot keep authored formatting; continue from the editor's canonical Markdown.
       this.body = markdown;
       this.withCtx((ctx) => {
         this.model = new SourceMarkdown(markdown, markdown, this.parseWith(ctx));
@@ -562,7 +537,6 @@ export class Marko {
     });
   }
 
-  /** Click a link to edit it; Shift+click opens it through the host. */
   private clickLink(event: MouseEvent) {
     const anchor =
       event.target instanceof Element ? event.target.closest<HTMLAnchorElement>('a[href]') : null;
@@ -583,7 +557,7 @@ export class Marko {
       try {
         start = view.posAtDOM(anchor, 0);
       } catch {
-        /* fall back to pointer coordinates */
+        start = null;
       }
       const hit = view.posAtCoords({ left: event.clientX, top: event.clientY })?.pos ?? null;
       const position = [
@@ -609,7 +583,6 @@ export class Marko {
   }
 }
 
-/** Shorthand for {@link Marko.create}. */
 export function createMarko(target: HTMLElement | string, options?: MarkoOptions) {
   return Marko.create(target, options);
 }

@@ -3,7 +3,6 @@ import { TextSelection } from '@milkdown/kit/prose/state';
 import type { EditorView } from '@milkdown/kit/prose/view';
 import { scopeOf } from '../scope';
 
-/** GitHub-style heading slugs, unique within one document. */
 export function headingIds(titles: string[]) {
   const used = new Set<string>();
   return titles.map((title) => {

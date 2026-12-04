@@ -1,5 +1,3 @@
-/* Marko core: the layout and show/hide mechanics that editor behaviors rely on.
-   Built into the marko.core layer. Change appearance in look.css or a skin, not here. */
 :is(.marko, .marko-overlay) {
   --marko-font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
   --marko-code-font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
@@ -879,7 +877,6 @@
   max-width: 100%;
   max-height: min(480px, 60vh);
 }
-/* Once the media shows, its actions float over its corner instead of adding a row below it. */
 :is(.marko, .marko-overlay) .inline-image {
   position: relative;
 }
@@ -890,7 +887,6 @@
   position: absolute;
   inset: 8px 8px auto auto;
 }
-/* An audio player is short, so its actions sit beside it instead of over its controls. */
 :is(.marko, .marko-overlay) .inline-image[data-kind="audio"] {
   min-width: min(360px, 100%);
 }

@@ -1,7 +1,3 @@
-// CommonMark reads `1)` at the start of a line as an ordered list, then the
-// writer turns that list into `1.` or escapes the parenthesis as `1\)`.
-// Neither is what was typed. Read those markers back as the original text.
-
 interface Point {
   offset?: number;
 }
@@ -82,7 +78,6 @@ export function restoreParenListMarkers(tree: MdNode, source: string) {
   restore(tree, source);
 }
 
-/** Remark plugin. `1)` stays the typed text instead of becoming a dot list. */
 export function plainParentheses() {
   return (tree: MdNode, file: unknown) => restoreParenListMarkers(tree, String(file));
 }

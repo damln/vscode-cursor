@@ -1,6 +1,3 @@
-// A paragraph holding only `---`, `___` or `***` becomes a horizontal rule on Enter,
-// and the caret moves to a new line below. The dashes stay plain text while typing,
-// so no keystroke before Enter changes the layout.
 import { hrSchema, paragraphSchema } from '@milkdown/kit/preset/commonmark';
 import { Fragment } from '@milkdown/kit/prose/model';
 import { Plugin, PluginKey, TextSelection } from '@milkdown/kit/prose/state';

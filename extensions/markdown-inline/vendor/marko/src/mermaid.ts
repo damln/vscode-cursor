@@ -1,9 +1,7 @@
-// Mermaid renderer for Marko. Load lazily so pages without diagrams never fetch Mermaid:
-//   loadMermaid: () => import('@damln/marko/mermaid').then(module => module.renderMermaid)
 import mermaid from 'mermaid';
 import type { MermaidRenderer, MermaidResult } from './scope';
 
-let queue: Promise<unknown> = Promise.resolve();
+let serialRenderQueue: Promise<unknown> = Promise.resolve();
 let sequence = 0;
 
 function themeVariables(dark: boolean) {
@@ -95,9 +93,8 @@ async function render(source: string, dark: boolean): Promise<MermaidResult> {
   }
 }
 
-/** Renders one diagram at a time; Mermaid's global configuration is not reentrant. */
 export const renderMermaid: MermaidRenderer = (source, dark) => {
-  const next = queue.then(() => render(source, dark));
-  queue = next.catch(() => {});
+  const next = serialRenderQueue.then(() => render(source, dark));
+  serialRenderQueue = next.catch(() => {});
   return next;
 };

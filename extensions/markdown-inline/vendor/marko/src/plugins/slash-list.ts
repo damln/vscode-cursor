@@ -58,7 +58,6 @@ function typedQuery(state: EditorState) {
   )
     return null;
   const text = $from.parent.textContent;
-  // A paragraph holding only the command belongs to the `/` menu, which lists every command.
   if (/^\/[a-z ]*$/i.test(text)) return null;
   const query = /\s\/(l[a-z]*)$/i.exec(text)?.[1];
   return query && 'list'.startsWith(query.toLowerCase()) ? query : null;

@@ -10,8 +10,6 @@ interface ListItemRef {
   node: PmNode;
 }
 
-/** The list items a selection acts on: the innermost one under a plain cursor,
- *  every intersecting one for a range. */
 function selectedListItems(state: EditorState): ListItemRef[] {
   const { from, to, $from } = state.selection;
 
@@ -32,20 +30,11 @@ function selectedListItems(state: EditorState): ListItemRef[] {
   return items;
 }
 
-/** True when every list item the selection covers is already a checkbox. */
 export function isTaskListActive(state: EditorState): boolean {
   const items = selectedListItems(state);
   return items.length > 0 && items.every((item) => item.node.attrs.checked != null);
 }
 
-/** Turn the selected list items into checkboxes, or back into plain items.
- *  Returns false without dispatching when the selection covers no list item —
- *  the caller decides whether to wrap it in a list first.
- *
- *  `checked` is the GFM task attribute: null renders a plain bullet and
- *  serializes to `- item`, false renders an unchecked box and serializes to
- *  `- [ ] item`. Attribute-only updates never shift positions, so the whole
- *  batch goes into one transaction. */
 export function toggleTaskList(
   state: EditorState,
   dispatch: (transaction: Transaction) => void,
@@ -53,18 +42,14 @@ export function toggleTaskList(
   const items = selectedListItems(state);
   if (items.length === 0) return false;
 
-  // Any plain item in the selection means "make these checkboxes"; only when
-  // every item is already a checkbox does the button convert back.
-  const toTasks = items.some((item) => item.node.attrs.checked == null);
+  const convertToTasks = items.some((item) => item.node.attrs.checked == null);
 
   const tr = state.tr;
   for (const { pos, node } of items) {
-    // Converting to tasks leaves already-ticked items ticked — a half-checked
-    // list must not lose its progress just because the rest joins in.
-    if (toTasks && node.attrs.checked != null) continue;
+    if (convertToTasks && node.attrs.checked != null) continue;
     tr.setNodeMarkup(pos, undefined, {
       ...node.attrs,
-      checked: toTasks ? false : null,
+      checked: convertToTasks ? false : null,
     });
   }
   dispatch(tr);

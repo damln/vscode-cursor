@@ -5,8 +5,16 @@ export interface MarkoThemeDefinition {
   name: string;
   mode: ThemeMode;
   description: string;
-  /** Page, foreground, secondary, border, muted, code, floating surface, accent. */
-  colors: readonly [string, string, string, string, string, string, string, string];
+  colors: readonly [
+    page: string,
+    foreground: string,
+    secondary: string,
+    border: string,
+    muted: string,
+    code: string,
+    floating: string,
+    accent: string,
+  ];
 }
 
 export const THEMES = [
@@ -173,7 +181,6 @@ export const THEMES = [
 ] as const satisfies readonly MarkoThemeDefinition[];
 
 export type MarkoThemeId = (typeof THEMES)[number]['id'];
-/** A named theme, "light" (Linen), "dark" (Charcoal), or "auto" to follow the system. */
 export type MarkoTheme = MarkoThemeId | 'light' | 'dark' | 'auto';
 
 export function isMarkoTheme(value: unknown): value is MarkoTheme {
@@ -191,7 +198,6 @@ export function resolveTheme(value: MarkoTheme, systemDark: boolean): MarkoTheme
   return value === 'dark' || (value === 'auto' && systemDark) ? THEMES[3] : THEMES[0];
 }
 
-/** CSS custom properties consumed by marko.css. */
 export function themeVariables(theme: MarkoThemeDefinition): Record<string, string> {
   const [page, foreground, secondary, border, muted, code, floating, accent] = theme.colors;
   return {

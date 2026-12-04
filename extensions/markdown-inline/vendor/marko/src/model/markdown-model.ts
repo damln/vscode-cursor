@@ -6,7 +6,6 @@ export interface FrontmatterSplit {
   raw: string;
 }
 
-/** Split leading YAML front matter without touching the authored bytes. */
 export function editableFrontmatter(source: string): FrontmatterSplit {
   const unchanged = {
     body: source,
@@ -15,11 +14,9 @@ export function editableFrontmatter(source: string): FrontmatterSplit {
     prefix: '',
     raw: '',
   };
-  // Only the very first physical line may open front matter. Never search
-  // forward past prose, blank lines, or a Markdown/code separator.
-  const opening = /^(?:﻿)?---[ \t]*(\r?\n)/.exec(source);
-  if (!opening) return unchanged;
-  const start = opening[0].length;
+  const firstLineOpeningFence = /^(?:\uFEFF)?---[ \t]*(\r?\n)/.exec(source);
+  if (!firstLineOpeningFence) return unchanged;
+  const start = firstLineOpeningFence[0].length;
   for (let lineStart = start; lineStart < source.length; ) {
     const newline = source.indexOf('\n', lineStart);
     const end = newline < 0 ? source.length : newline;
@@ -28,7 +25,7 @@ export function editableFrontmatter(source: string): FrontmatterSplit {
       const prefixEnd = newline < 0 ? end : end + 1;
       return {
         body: source.slice(prefixEnd),
-        eol: opening[1],
+        eol: firstLineOpeningFence[1],
         hasFrontmatter: true,
         prefix: source.slice(0, prefixEnd),
         raw: source.slice(start, lineStart).replace(/\r?\n$/, ''),
@@ -65,7 +62,6 @@ interface FlowNode {
 
 const isEmptyParagraph = (node: FlowNode) => node.type === 'paragraph' && !node.children?.length;
 
-/** An empty paragraph is a line to type on, not authored text. Written out, each one adds two blank lines. */
 export function withoutEmptyParagraphs<T extends FlowNode>(node: T): T {
   if (!node.children?.length || node.type === 'paragraph') return node;
   const kept = node.children.filter((child) => !isEmptyParagraph(child));

@@ -75,7 +75,6 @@ export const htmlBoundaryInput = $prose(
         handleTextInput(view, from, to, text) {
           const $from = view.state.doc.resolve(from);
           if (text.endsWith('>')) {
-            // Input rules inspect at most 500 characters; long attribute values also work.
             const match = (
               $from.parent.textBetween(0, $from.parentOffset, '', '\ufffc') + text
             ).match(TAG);
@@ -93,7 +92,6 @@ export const htmlBoundaryInput = $prose(
           }
           if (/[\r\n]/.test(text)) return false;
           if (!followsTag(view.state, from)) return false;
-          // Preserve typed spaces when native DOM parsing resumes beside an atom.
           view.dispatch(view.state.tr.insertText(text, from, to));
           return true;
         },

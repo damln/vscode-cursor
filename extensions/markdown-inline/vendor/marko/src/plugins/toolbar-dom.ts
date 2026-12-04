@@ -16,12 +16,10 @@ export interface ToolbarButtonSpec {
   title?: string;
   tabIndex?: number;
   dataset?: Record<string, string>;
-  /** Mark this button toggles, for active-state highlighting. */
   markName?: string;
   action: () => void;
 }
 
-/** Preserve the editing selection on pointer down; activate once through click. */
 export function createToolbarButton(spec: ToolbarButtonSpec): HTMLButtonElement {
   const button = document.createElement('button');
   button.className = spec.className;
@@ -46,7 +44,6 @@ export function createToolbarButton(spec: ToolbarButtonSpec): HTMLButtonElement 
   return button;
 }
 
-/** Refresh both visual and accessible states, including stored typing marks. */
 export function updateInlineFormatState(toolbar: HTMLElement, state: EditorState) {
   toolbar.querySelectorAll<HTMLButtonElement>('button[data-mark]').forEach((button) => {
     const active = isInlineMarkActive(state, button.dataset.mark ?? '');
@@ -62,7 +59,6 @@ export function createToolbarSeparator(): HTMLDivElement {
   return separator;
 }
 
-/** Bold / italic / strikethrough / inline code, shared by every toolbar. */
 export function inlineFormatButtons(ctx: Ctx): (ToolbarButtonSpec & { markName: string })[] {
   return [
     {
@@ -100,7 +96,6 @@ export function inlineFormatButtons(ctx: Ctx): (ToolbarButtonSpec & { markName: 
   ];
 }
 
-/** True when the selection sits anywhere inside a table node. */
 export function isInTable(state: {
   selection: { $from: { depth: number; node: (d: number) => { type: { name: string } } } };
 }): boolean {

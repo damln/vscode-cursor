@@ -256,13 +256,12 @@ export function metadataEnvelope(prefix: string, eol: string) {
   };
 }
 
-/** A delimiter pair alone does not make ordinary prose into metadata. */
 export function documentFrontmatter(source: string) {
   const candidate = editableFrontmatter(source);
   if (!candidate.hasFrontmatter) return candidate;
   const parsed = parseDocument(candidate.raw, { keepSourceTokens: true });
-  // Preserve malformed YAML for repair and allow deliberately empty headers.
-  // A valid scalar or sequence is document content, not key/value metadata.
-  if (isMap(parsed.contents) || parsed.errors.length || parsed.contents === null) return candidate;
+  const isMappingOrRepairable =
+    isMap(parsed.contents) || parsed.errors.length > 0 || parsed.contents === null;
+  if (isMappingOrRepairable) return candidate;
   return { body: source, eol: candidate.eol, hasFrontmatter: false, prefix: '', raw: '' };
 }

@@ -11,14 +11,11 @@ import { convertSelectedParagraphsToList } from './slash-list';
 
 const slashKey = new PluginKey<{ selected: string } | null>('inline-slash-command');
 
-/** A host command offered in the `/` menu after the built-in blocks. */
 export interface SlashCommand {
   id: string;
   label: string;
-  /** Icon markup, shown before the label. */
   icon: string;
   title?: string;
-  /** Runs once the typed command is removed from its paragraph. */
   run(view: EditorView): void;
 }
 

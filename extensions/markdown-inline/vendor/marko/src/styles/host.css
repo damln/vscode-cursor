@@ -2,7 +2,6 @@
 @import "./core.css" layer(marko.core);
 @import "./look.css" layer(marko.theme);
 
-/* Bridge the existing Escrito and Markdown Inline host palettes. */
 .marko {
   display: block;
 }
